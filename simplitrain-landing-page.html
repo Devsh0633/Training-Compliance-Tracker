@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Training Compliance Tracker - Excel | SimpliTrain</title>
+<meta name="description" content="Track staff training, cert expiry and compliance in one free Excel tool. Dashboard, audit log and training matrix included. Download free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0F6E56;--teal-light:#E1F5EE;--teal-mid:#1D9E75;--teal-dark:#085041;
+  --surface:#F7F8F6;--white:#FFFFFF;--ink:#1A1F1C;--muted:#5F6B65;--subtle:#9EAA9E;
+  --border:#DDE5DE;--orange:#D85A30;--orange-light:#FAECE7;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:24px;
+  --font-body:'Inter',sans-serif;--font-display:'Fraunces',serif;
+  --max:1080px;--section-gap:5rem;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--font-body);color:var(--ink);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:0 2rem}
+.nav-inner{max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav-logo{font-family:var(--font-display);font-size:1.2rem;font-weight:600;color:var(--teal)}
+.nav-cta{background:var(--teal);color:#fff;padding:0.5rem 1.25rem;border-radius:var(--radius-md);font-size:0.875rem;font-weight:500;transition:background 0.2s;border:none;cursor:pointer}
+.nav-cta:hover{background:var(--teal-dark)}
+
+/* SECTIONS */
+.section{padding:var(--section-gap) 2rem}
+.container{max-width:var(--max);margin:0 auto}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.split-wide{grid-template-columns:1.15fr 0.85fr}
+
+/* HERO */
+.hero{background:var(--surface);padding:5rem 2rem 4rem;border-bottom:1px solid var(--border)}
+.eyebrow{display:inline-block;font-size:0.75rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);background:var(--teal-light);padding:0.35rem 0.85rem;border-radius:100px;margin-bottom:1.5rem}
+.hero-headline{font-family:var(--font-display);font-size:clamp(2.2rem,4vw,3.2rem);font-weight:600;line-height:1.18;color:var(--ink);margin-bottom:1.25rem;max-width:600px}
+.hero-headline em{font-style:italic;color:var(--teal)}
+.hero-sub{font-size:1.075rem;color:var(--muted);max-width:520px;line-height:1.7;margin-bottom:2rem}
+.check-list{list-style:none;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:2.5rem}
+.check-list li{display:flex;align-items:flex-start;gap:0.6rem;font-size:0.94rem;color:var(--muted)}
+.check-list li::before{content:"";width:18px;height:18px;min-width:18px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:1px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8l3 3 6-6' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:16px;background-repeat:no-repeat;background-position:center}
+.hero-badges{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem}
+.badge{font-size:0.75rem;font-weight:500;padding:0.25rem 0.7rem;border-radius:100px;border:1px solid var(--border);color:var(--muted)}
+
+/* FORM CARD */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-xl);padding:2rem 1.75rem;box-shadow:0 4px 24px rgba(0,0,0,0.06)}
+.form-card-title{font-size:1.15rem;font-weight:600;color:var(--ink);margin-bottom:0.25rem}
+.form-card-sub{font-size:0.875rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem}
+.form-row.single{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:0.35rem}
+.form-group label{font-size:0.8rem;font-weight:500;color:var(--muted)}
+.form-group input,.form-group select{height:40px;border:1px solid var(--border);border-radius:var(--radius-md);padding:0 0.85rem;font-size:0.9rem;font-family:var(--font-body);color:var(--ink);background:var(--white);outline:none;transition:border-color 0.2s,box-shadow 0.2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,110,86,0.1)}
+.form-group select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%235F6B65' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:2rem}
+.btn-download{width:100%;height:48px;background:var(--orange);border:none;border-radius:var(--radius-md);color:#fff;font-size:0.975rem;font-weight:600;font-family:var(--font-body);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-top:1rem;transition:background 0.2s,transform 0.1s}
+.btn-download:hover{background:#c0501f}
+.btn-download:active{transform:scale(0.99)}
+.form-disclaimer{font-size:0.75rem;color:var(--subtle);margin-top:0.85rem;line-height:1.5}
+.btn-download-outline{display:inline-flex;align-items:center;gap:0.5rem;height:48px;padding:0 1.75rem;background:transparent;border:1.5px solid var(--teal);border-radius:var(--radius-md);color:var(--teal);font-size:0.975rem;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:background 0.2s;margin-top:0.5rem}
+.btn-download-outline:hover{background:var(--teal-light)}
+.btn-download-large{height:52px;padding:0 2rem;background:var(--orange);border:none;border-radius:var(--radius-md);color:#fff;font-size:1rem;font-weight:600;font-family:var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem;transition:background 0.2s}
+.btn-download-large:hover{background:#c0501f}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--border);margin:0}
+
+/* PAIN SECTION */
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-top:2rem}
+.pain-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.25rem 1.5rem;display:flex;flex-direction:column;gap:0.5rem}
+.pain-icon{width:36px;height:36px;border-radius:var(--radius-md);background:var(--orange-light);display:flex;align-items:center;justify-content:center;margin-bottom:0.25rem}
+.pain-icon svg{width:18px;height:18px;stroke:var(--orange);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pain-label{font-size:0.9rem;font-weight:600;color:var(--ink)}
+.pain-desc{font-size:0.85rem;color:var(--muted);line-height:1.55}
+
+/* WHAT'S INSIDE */
+.tabs-wrap{margin-top:2.5rem}
+.tabs-nav{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-lg);padding:4px;background:var(--surface);flex-wrap:wrap}
+.tab-btn{flex:1;min-width:140px;padding:0.6rem 0.75rem;border:none;background:transparent;border-radius:calc(var(--radius-lg) - 4px);font-size:0.82rem;font-weight:500;font-family:var(--font-body);color:var(--muted);cursor:pointer;transition:all 0.2s;text-align:center}
+.tab-btn.active{background:var(--white);color:var(--teal);box-shadow:0 1px 4px rgba(0,0,0,0.08);font-weight:600}
+.tab-panels{margin-top:1.5rem}
+.tab-panel{display:none}
+.tab-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+.tab-content h3{font-family:var(--font-display);font-size:1.5rem;font-weight:600;color:var(--ink);margin-bottom:0.75rem}
+.tab-content p{font-size:0.94rem;color:var(--muted);line-height:1.7;margin-bottom:1rem}
+.tab-content ul{list-style:none;display:flex;flex-direction:column;gap:0.5rem}
+.tab-content ul li{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.9rem;color:var(--muted)}
+.tab-content ul li .dot{width:6px;height:6px;min-width:6px;border-radius:50%;background:var(--teal);margin-top:7px}
+.tab-visual{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;overflow:hidden}
+
+/* STATUS BADGES */
+.status-row{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0.75rem;border-radius:var(--radius-md);margin-bottom:0.5rem;font-size:0.85rem;font-weight:500}
+.status-expired{background:#FCEBEB;color:#A32D2D}
+.status-warn{background:#FAEEDA;color:#854F0B}
+.status-caution{background:#FAEEDA;color:#BA7517}
+.status-ok{background:#EAF3DE;color:#3B6D11}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-red{background:#E24B4A}
+.dot-orange{background:#EF9F27}
+.dot-yellow{background:#EF9F27;opacity:0.7}
+.dot-green{background:#639922}
+
+/* MATRIX VISUAL */
+.matrix-wrap{overflow:auto}
+.matrix-table{width:100%;border-collapse:collapse;font-size:0.78rem}
+.matrix-table th{background:var(--teal);color:#fff;padding:0.5rem 0.4rem;text-align:center;font-weight:500;font-size:0.72rem}
+.matrix-table th:first-child{text-align:left;min-width:90px}
+.matrix-table td{border:1px solid var(--border);padding:0.4rem;text-align:center;font-size:0.8rem}
+.matrix-table td:first-child{text-align:left;color:var(--ink);font-weight:500;background:var(--surface)}
+.m-done{color:#3B6D11;font-weight:500}
+.m-prog{color:#854F0B}
+.m-no{color:#A32D2D}
+.m-na{color:var(--subtle)}
+
+/* DASHBOARD MOCKUP */
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;margin-bottom:1rem}
+.kpi-box{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.75rem;text-align:center}
+.kpi-num{font-size:1.4rem;font-weight:600;color:var(--teal)}
+.kpi-label{font-size:0.7rem;color:var(--muted);margin-top:0.2rem}
+.kpi-num.warn{color:var(--orange)}
+.kpi-num.ok{color:#3B6D11}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:0;margin-top:2rem;position:relative}
+.steps::before{content:"";position:absolute;left:19px;top:28px;bottom:28px;width:1px;background:var(--border);z-index:0}
+.step{display:flex;gap:1.25rem;align-items:flex-start;position:relative;z-index:1}
+.step+.step{margin-top:1.5rem}
+.step-num{width:40px;height:40px;min-width:40px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.875rem;font-weight:600;flex-shrink:0}
+.step-body{}
+.step-title{font-size:0.975rem;font-weight:600;color:var(--ink);margin-bottom:0.25rem}
+.step-desc{font-size:0.875rem;color:var(--muted);line-height:1.6}
+
+/* WHO IS IT FOR */
+.audience-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:2rem}
+.audience-card{border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;display:flex;flex-direction:column;gap:0.5rem;transition:border-color 0.2s}
+.audience-card:hover{border-color:var(--teal-mid)}
+.audience-role{font-size:0.9rem;font-weight:600;color:var(--ink)}
+.audience-desc{font-size:0.83rem;color:var(--muted);line-height:1.55}
+.audience-icon{width:32px;height:32px;border-radius:var(--radius-md);background:var(--teal-light);display:flex;align-items:center;justify-content:center;margin-bottom:0.25rem}
+.audience-icon svg{width:16px;height:16px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* SECTION HEADINGS */
+.section-eyebrow{font-size:0.75rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);margin-bottom:0.75rem}
+.section-heading{font-family:var(--font-display);font-size:clamp(1.75rem,3vw,2.4rem);font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:1rem}
+.section-sub{font-size:1rem;color:var(--muted);max-width:560px;line-height:1.7}
+
+/* CTA BAND */
+.cta-band{background:var(--teal-dark);color:#fff;padding:4rem 2rem;text-align:center}
+.cta-band h2{font-family:var(--font-display);font-size:clamp(1.75rem,3vw,2.5rem);font-weight:600;margin-bottom:0.75rem;line-height:1.2}
+.cta-band p{font-size:1rem;opacity:0.8;max-width:480px;margin:0 auto 2rem;line-height:1.6}
+.btn-white{height:52px;padding:0 2rem;background:#fff;border:none;border-radius:var(--radius-md);color:var(--teal-dark);font-size:1rem;font-weight:600;font-family:var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem;transition:opacity 0.2s}
+.btn-white:hover{opacity:0.92}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:0;margin-top:2rem}
+.faq-item{border-bottom:1px solid var(--border);padding:1.25rem 0}
+.faq-item:first-child{border-top:1px solid var(--border)}
+.faq-q{font-size:0.975rem;font-weight:600;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;list-style:none;user-select:none}
+.faq-q::after{content:"";width:18px;height:18px;min-width:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%230F6E56' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:16px;transition:transform 0.2s;flex-shrink:0}
+.faq-item.open .faq-q::after{transform:rotate(180deg)}
+.faq-a{font-size:0.9rem;color:var(--muted);line-height:1.7;max-height:0;overflow:hidden;transition:max-height 0.3s ease,padding 0.3s}
+.faq-item.open .faq-a{max-height:200px;padding-top:0.75rem}
+
+/* FOOTER */
+.footer{background:var(--surface);border-top:1px solid var(--border);padding:2.5rem 2rem}
+.footer-inner{max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.footer-logo{font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:var(--teal)}
+.footer-tagline{font-size:0.82rem;color:var(--muted)}
+.footer-links{display:flex;gap:1.5rem;font-size:0.82rem;color:var(--muted)}
+.footer-links a:hover{color:var(--teal)}
+
+/* INLINE CTA STRIP */
+.cta-strip{background:var(--teal-light);border:1px solid #9FE1CB;border-radius:var(--radius-lg);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-top:3rem}
+.cta-strip-text strong{font-size:1rem;color:var(--teal-dark)}
+.cta-strip-text p{font-size:0.875rem;color:var(--muted);margin-top:0.2rem}
+
+/* TRUST ROW */
+.trust-row{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:2rem;align-items:center}
+.trust-item{display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--muted)}
+.trust-item svg{width:16px;height:16px;stroke:var(--teal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* RESPONSIVE */
+@media(max-width:780px){
+  .split,.split-wide,.tab-panel.active{grid-template-columns:1fr}
+  .tabs-nav{flex-direction:column}
+  .tab-btn{text-align:left}
+  .form-row{grid-template-columns:1fr}
+  .hero-headline{font-size:2rem}
+  .footer-inner{flex-direction:column;text-align:center}
+  .cta-strip{flex-direction:column;text-align:center}
+  .tabs-wrap .tab-panel.active .tab-visual{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-logo">SimpliTrain</span>
+    <button class="nav-cta" onclick="document.getElementById('download-form').scrollIntoView({behavior:'smooth'})">Download Free</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="split split-wide">
+      <div>
+        <span class="eyebrow">Free Download</span>
+        <h1 class="hero-headline">Stop chasing expiry dates. Start managing training compliance <em>for free.</em></h1>
+        <p class="hero-sub">The SimpliTrain Training Compliance Tracker is a ready-to-use Excel tool for L&D managers, HR teams, and compliance officers. Track every certification, log every training session, and walk into your next audit with confidence.</p>
+        <ul class="check-list">
+          <li>Certification expiry alerts with colour-coded status</li>
+          <li>Training completion log with scores and pass/fail records</li>
+          <li>Compliance audit log for internal and external reviews</li>
+          <li>Team training matrix showing who is trained on what</li>
+          <li>Auto-updating KPI dashboard, no formulas to write</li>
+        </ul>
+        <div class="trust-row">
+          <span class="trust-item"><svg viewBox="0 0 16 16"><path d="M8 1l1.8 3.6L14 5.3l-3 2.9.7 4.1L8 10.4l-3.7 1.9.7-4.1-3-2.9 4.2-.7z"/></svg>Free to download and share</span>
+          <span class="trust-item"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M11 3V2M5 3V2M2 7h12"/></svg>Works in Excel 2016 and later</span>
+          <span class="trust-item"><svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 100 12A6 6 0 008 2zM8 5v3l2 2"/></svg>Set up in under 10 minutes</span>
+        </div>
+      </div>
+      <div id="download-form">
+        <div class="form-card">
+          <p class="form-card-title">Download the Free Tracker</p>
+          <p class="form-card-sub">Fill in your details below to get instant access. No credit card required.</p>
+          <form onsubmit="handleSubmit(event)">
+            <div class="form-row">
+              <div class="form-group"><label for="fname">First name *</label><input type="text" id="fname" placeholder="Priya" required></div>
+              <div class="form-group"><label for="lname">Last name *</label><input type="text" id="lname" placeholder="Sharma" required></div>
+            </div>
+            <div class="form-row single">
+              <div class="form-group"><label for="email">Business email *</label><input type="email" id="email" placeholder="priya@yourcompany.com" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="company">Company *</label><input type="text" id="company" placeholder="Acme Corp" required></div>
+              <div class="form-group"><label for="country">Country *</label>
+                <select id="country" required>
+                  <option value="">Select country</option>
+                  <option>India</option><option>United Kingdom</option><option>United States</option><option>Australia</option><option>Singapore</option><option>UAE</option><option>Germany</option><option>Canada</option><option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row single">
+              <div class="form-group"><label for="phone">Phone (optional)</label><input type="tel" id="phone" placeholder="+91 98765 43210"></div>
+            </div>
+            <button type="submit" class="btn-download">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3M3 12h10"/></svg>
+              Download Free Copy
+            </button>
+          </form>
+          <p class="form-disclaimer">We need your contact details to send you this resource and keep you informed about SimpliTrain products. You can unsubscribe at any time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- WHY SECTION -->
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div>
+        <p class="section-eyebrow">The problem</p>
+        <h2 class="section-heading">Why teams using spreadsheets still lose compliance audits</h2>
+        <p class="section-sub">Most HR and L&D teams manage training records across scattered spreadsheets, shared drives, and email threads. Certifications expire unnoticed, audit evidence is incomplete, and L&D managers spend hours pulling reports instead of running programmes.</p>
+        <p style="font-size:0.94rem;color:var(--muted);margin-top:1rem;line-height:1.7">The SimpliTrain Training Compliance Tracker brings all of this into a single, structured Excel workbook that does the hard work for you. Whether you manage training software management manually or are evaluating a move to managed training, this free tracker gives you a solid foundation.</p>
+        <div class="cta-strip" style="margin-top:2rem">
+          <div class="cta-strip-text">
+            <strong>Ready to get started?</strong>
+            <p>Free to download. Free to share within your organisation.</p>
+          </div>
+          <button class="btn-download-outline" onclick="document.getElementById('download-form').scrollIntoView({behavior:'smooth'})">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3M3 12h10"/></svg>
+            Get free access
+          </button>
+        </div>
+      </div>
+      <div>
+        <div class="pain-grid" style="margin-top:0">
+          <div class="pain-card">
+            <div class="pain-icon"><svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 100 12A6 6 0 008 2zM8 5v3l2 2"/></svg></div>
+            <p class="pain-label">Certs expire unnoticed</p>
+            <p class="pain-desc">No visibility over who needs renewal until it's too late for an audit.</p>
+          </div>
+          <div class="pain-card">
+            <div class="pain-icon"><svg viewBox="0 0 16 16"><path d="M13 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1V3a1 1 0 00-1-1zM5 6h6M5 9h4"/></svg></div>
+            <p class="pain-label">Incomplete audit evidence</p>
+            <p class="pain-desc">Records scattered across files, inboxes, and drives with no single source of truth.</p>
+          </div>
+          <div class="pain-card">
+            <div class="pain-icon"><svg viewBox="0 0 16 16"><path d="M2 8h12M2 4h8M2 12h6"/></svg></div>
+            <p class="pain-label">Hours lost to reports</p>
+            <p class="pain-desc">Manually building dashboards and summaries instead of running programmes.</p>
+          </div>
+          <div class="pain-card">
+            <div class="pain-icon"><svg viewBox="0 0 16 16"><path d="M8 2l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z"/></svg></div>
+            <p class="pain-label">No audit-ready view</p>
+            <p class="pain-desc">Training matrices built from scratch every time an auditor asks for evidence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- WHAT'S INSIDE -->
+<section class="section" style="background:var(--surface)">
+  <div class="container">
+    <p class="section-eyebrow">What's inside</p>
+    <h2 class="section-heading">Five tabs. Complete compliance visibility.</h2>
+    <p class="section-sub">Every tab is pre-built and ready to use. Just clear the sample data, add your team, and you're tracking.</p>
+
+    <div class="tabs-wrap">
+      <div class="tabs-nav" role="tablist">
+        <button class="tab-btn active" role="tab" onclick="switchTab(this,'t1')">Dashboard</button>
+        <button class="tab-btn" role="tab" onclick="switchTab(this,'t2')">Cert expiry tracker</button>
+        <button class="tab-btn" role="tab" onclick="switchTab(this,'t3')">Training completion</button>
+        <button class="tab-btn" role="tab" onclick="switchTab(this,'t4')">Audit log</button>
+        <button class="tab-btn" role="tab" onclick="switchTab(this,'t5')">Training matrix</button>
+      </div>
+      <div class="tab-panels">
+
+        <div id="t1" class="tab-panel active">
+          <div class="tab-content">
+            <h3>Auto-updating KPI dashboard</h3>
+            <p>Open the workbook and the Dashboard tab gives you an instant compliance health check. All KPIs calculate automatically from the data you enter in the other tabs. No formulas to write, no data entry needed here.</p>
+            <ul>
+              <li><span class="dot"></span>Total learners, completion rate and average scores</li>
+              <li><span class="dot"></span>Failed and overdue training counts</li>
+              <li><span class="dot"></span>Certification expiry alerts by severity</li>
+              <li><span class="dot"></span>Department-level completion breakdown</li>
+              <li><span class="dot"></span>Screenshot or PDF for audit evidence</li>
+            </ul>
+          </div>
+          <div class="tab-visual">
+            <p style="font-size:0.72rem;font-weight:600;color:var(--muted);margin-bottom:0.75rem;letter-spacing:0.06em;text-transform:uppercase">Training compliance dashboard</p>
+            <div class="dash-grid">
+              <div class="kpi-box"><div class="kpi-num">13</div><div class="kpi-label">Total learners</div></div>
+              <div class="kpi-box"><div class="kpi-num ok">87%</div><div class="kpi-label">Completion rate</div></div>
+              <div class="kpi-box"><div class="kpi-num warn">2</div><div class="kpi-label">Overdue</div></div>
+            </div>
+            <div class="dash-grid">
+              <div class="kpi-box"><div class="kpi-num">10</div><div class="kpi-label">Certs tracked</div></div>
+              <div class="kpi-box"><div class="kpi-num warn">2</div><div class="kpi-label">Expiring soon</div></div>
+              <div class="kpi-box"><div class="kpi-num ok">81%</div><div class="kpi-label">Avg score</div></div>
+            </div>
+            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.75rem;margin-top:0.5rem">
+              <p style="font-size:0.72rem;font-weight:600;color:var(--muted);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.06em">By department</p>
+              <div style="display:flex;flex-direction:column;gap:0.4rem">
+                <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.78rem"><span style="width:70px;color:var(--muted)">Operations</span><div style="flex:1;background:var(--teal-light);border-radius:2px;height:6px"><div style="width:100%;height:100%;background:var(--teal);border-radius:2px"></div></div><span style="width:25px;text-align:right;font-weight:500;color:var(--teal);font-size:0.75rem">3/3</span></div>
+                <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.78rem"><span style="width:70px;color:var(--muted)">Finance</span><div style="flex:1;background:var(--teal-light);border-radius:2px;height:6px"><div style="width:50%;height:100%;background:var(--orange);border-radius:2px"></div></div><span style="width:25px;text-align:right;font-weight:500;color:var(--orange);font-size:0.75rem">1/2</span></div>
+                <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.78rem"><span style="width:70px;color:var(--muted)">Healthcare</span><div style="flex:1;background:var(--teal-light);border-radius:2px;height:6px"><div style="width:100%;height:100%;background:var(--teal);border-radius:2px"></div></div><span style="width:25px;text-align:right;font-weight:500;color:var(--teal);font-size:0.75rem">2/2</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="t2" class="tab-panel">
+          <div class="tab-content">
+            <h3>Certification expiry tracker</h3>
+            <p>Enter each employee's certification name, issue date, and expiry date. Days Remaining and Alert Status fill in automatically and turn colour-coded so urgent renewals are impossible to miss.</p>
+            <ul>
+              <li><span class="dot"></span>Supports any certification or regulatory framework</li>
+              <li><span class="dot"></span>Four-tier colour alert: expired, 30 days, 60 days, current</li>
+              <li><span class="dot"></span>Assign renewals to team leads or HR coordinators</li>
+              <li><span class="dot"></span>Add notes for re-enrolment context</li>
+            </ul>
+          </div>
+          <div class="tab-visual">
+            <p style="font-size:0.72rem;font-weight:600;color:var(--muted);margin-bottom:0.75rem;letter-spacing:0.06em;text-transform:uppercase">Alert status</p>
+            <div class="status-row status-expired"><span class="status-dot dot-red"></span>Expired or 30 days: renew immediately</div>
+            <div class="status-row status-warn"><span class="status-dot dot-orange"></span>31 to 60 days: schedule renewal this week</div>
+            <div class="status-row status-caution"><span class="status-dot dot-yellow"></span>61 to 90 days: plan ahead this quarter</div>
+            <div class="status-row status-ok"><span class="status-dot dot-green"></span>Over 90 days: fully current</div>
+            <div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.4rem">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.5rem 0.6rem;background:var(--white);border-radius:var(--radius-md);border:1px solid var(--border)">
+                <span style="font-weight:500;color:var(--ink)">Sarah Mitchell</span>
+                <span style="font-size:0.72rem;background:#FCEBEB;color:#A32D2D;padding:0.2rem 0.5rem;border-radius:100px;font-weight:500">12 days left</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.5rem 0.6rem;background:var(--white);border-radius:var(--radius-md);border:1px solid var(--border)">
+                <span style="font-weight:500;color:var(--ink)">James Okafor</span>
+                <span style="font-size:0.72rem;background:#FAEEDA;color:#854F0B;padding:0.2rem 0.5rem;border-radius:100px;font-weight:500">45 days left</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.5rem 0.6rem;background:var(--white);border-radius:var(--radius-md);border:1px solid var(--border)">
+                <span style="font-weight:500;color:var(--ink)">Carlos Mendes</span>
+                <span style="font-size:0.72rem;background:#EAF3DE;color:#3B6D11;padding:0.2rem 0.5rem;border-radius:100px;font-weight:500">120 days left</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="t3" class="tab-panel">
+          <div class="tab-content">
+            <h3>Training completion register</h3>
+            <p>Log every training programme your staff completes: ILT, eLearning, vILT, or blended. Record the training type, date, score, pass/fail status, and whether a certificate was issued. This register feeds the Dashboard's Completion Rate KPI automatically.</p>
+            <ul>
+              <li><span class="dot"></span>Dropdown menus for training type and status</li>
+              <li><span class="dot"></span>Score column with automatic pass/fail calculation</li>
+              <li><span class="dot"></span>Certificate issuance and mandatory training flags</li>
+              <li><span class="dot"></span>Supports ILT, eLearning, vILT and blended formats</li>
+            </ul>
+          </div>
+          <div class="tab-visual">
+            <p style="font-size:0.72rem;font-weight:600;color:var(--muted);margin-bottom:0.75rem;letter-spacing:0.06em;text-transform:uppercase">Recent completions</p>
+            <div style="display:flex;flex-direction:column;gap:0.4rem">
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.6rem 0.75rem">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><p style="font-size:0.82rem;font-weight:500;color:var(--ink)">ISO 9001 Internal Auditor</p><p style="font-size:0.72rem;color:var(--muted)">Sarah Mitchell  ILT</p></div>
+                  <span style="font-size:0.78rem;font-weight:600;color:#3B6D11;background:#EAF3DE;padding:0.2rem 0.5rem;border-radius:100px">88% Pass</span>
+                </div>
+              </div>
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.6rem 0.75rem">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><p style="font-size:0.82rem;font-weight:500;color:var(--ink)">AML Level 2 Advanced</p><p style="font-size:0.72rem;color:var(--muted)">Aisha Nwosu  ILT</p></div>
+                  <span style="font-size:0.78rem;font-weight:600;color:#A32D2D;background:#FCEBEB;padding:0.2rem 0.5rem;border-radius:100px">55% Fail</span>
+                </div>
+              </div>
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.6rem 0.75rem">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><p style="font-size:0.82rem;font-weight:500;color:var(--ink)">GDPR Foundation</p><p style="font-size:0.72rem;color:var(--muted)">Carlos Mendes  vILT</p></div>
+                  <span style="font-size:0.78rem;font-weight:600;color:#3B6D11;background:#EAF3DE;padding:0.2rem 0.5rem;border-radius:100px">81% Pass</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="t4" class="tab-panel">
+          <div class="tab-content">
+            <h3>Compliance audit log</h3>
+            <p>Record every internal or external audit: the area reviewed, outcome, non-conformities found, corrective actions assigned, and due dates. Dropdown menus keep data consistent across your team.</p>
+            <ul>
+              <li><span class="dot"></span>Supports ISO, OSHA, GDPR, FATF, NIST frameworks</li>
+              <li><span class="dot"></span>Non-conformity tracking with corrective actions</li>
+              <li><span class="dot"></span>Assigned owner and due date for each action</li>
+              <li><span class="dot"></span>Outcome dropdowns for consistent data entry</li>
+            </ul>
+          </div>
+          <div class="tab-visual">
+            <p style="font-size:0.72rem;font-weight:600;color:var(--muted);margin-bottom:0.75rem;letter-spacing:0.06em;text-transform:uppercase">Audit entries</p>
+            <div style="display:flex;flex-direction:column;gap:0.5rem">
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.65rem 0.75rem">
+                <div style="display:flex;justify-content:space-between;margin-bottom:0.25rem">
+                  <p style="font-size:0.82rem;font-weight:500;color:var(--ink)">ISO 9001 Internal Audit</p>
+                  <span style="font-size:0.72rem;background:#EAF3DE;color:#3B6D11;padding:0.15rem 0.5rem;border-radius:100px;font-weight:500">Passed</span>
+                </div>
+                <p style="font-size:0.75rem;color:var(--muted)">Operations  No non-conformities</p>
+              </div>
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:0.65rem 0.75rem">
+                <div style="display:flex;justify-content:space-between;margin-bottom:0.25rem">
+                  <p style="font-size:0.82rem;font-weight:500;color:var(--ink)">GDPR Data Review</p>
+                  <span style="font-size:0.72rem;background:#FAEEDA;color:#854F0B;padding:0.15rem 0.5rem;border-radius:100px;font-weight:500">Minor gaps</span>
+                </div>
+                <p style="font-size:0.75rem;color:var(--muted)">Compliance  Action: update data retention policy</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="t5" class="tab-panel">
+          <div class="tab-content">
+            <h3>Team training matrix</h3>
+            <p>The Training Matrix gives you a bird's-eye view of your entire workforce. Rows are employees, columns are required training programmes. It is the single most-requested document in training compliance audits and it is already built for you.</p>
+            <ul>
+              <li><span class="dot"></span>Colour-coded status for every employee and course</li>
+              <li><span class="dot"></span>Dropdown menus: Done, In Progress, Not Started, N/A</li>
+              <li><span class="dot"></span>Print or export as PDF for auditors</li>
+              <li><span class="dot"></span>Supports unlimited employees and courses</li>
+            </ul>
+          </div>
+          <div class="tab-visual">
+            <p style="font-size:0.72rem;font-weight:600;color:var(--muted);margin-bottom:0.75rem;letter-spacing:0.06em;text-transform:uppercase">Training matrix</p>
+            <div class="matrix-wrap">
+              <table class="matrix-table">
+                <thead>
+                  <tr><th>Employee</th><th>ISO 9001</th><th>GDPR</th><th>First Aid</th><th>Cyber</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>S. Mitchell</td><td class="m-done">Done</td><td class="m-done">Done</td><td class="m-prog">In prog</td><td class="m-done">Done</td></tr>
+                  <tr><td>A. Nwosu</td><td class="m-done">Done</td><td class="m-no">Not yet</td><td class="m-done">Done</td><td class="m-na">N/A</td></tr>
+                  <tr><td>D. Chen</td><td class="m-prog">In prog</td><td class="m-done">Done</td><td class="m-done">Done</td><td class="m-done">Done</td></tr>
+                  <tr><td>P. Sharma</td><td class="m-na">N/A</td><td class="m-done">Done</td><td class="m-done">Done</td><td class="m-no">Not yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- HOW TO USE -->
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div>
+        <p class="section-eyebrow">How to use it</p>
+        <h2 class="section-heading">Set up in under 10 minutes</h2>
+        <p class="section-sub">The workbook includes a full How to Use tab. Here is the quick version.</p>
+        <div style="margin-top:2rem">
+          <button class="btn-download-large" onclick="document.getElementById('download-form').scrollIntoView({behavior:'smooth'})">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3M3 12h10"/></svg>
+            Download and follow along
+          </button>
+        </div>
+      </div>
+      <div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <p class="step-title">Download and open the workbook</p>
+              <p class="step-desc">Enable editing in Excel. You will land on the How to Use tab which walks you through each section.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <p class="step-title">Clear the sample data</p>
+              <p class="step-desc">Each tab includes 8 to 12 sample rows to show you the format. Select and delete those rows, then add your own data.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <p class="step-title">Fill in the Certification Expiry Tracker first</p>
+              <p class="step-desc">Enter each learner's name, department, certification, issue date, and expiry date. Alert Status and Days Remaining populate automatically.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <p class="step-title">Log your Training Completion records</p>
+              <p class="step-desc">Use the dropdown menus for Training Type and Status to keep data consistent and filterable.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <p class="step-title">Update the Training Matrix weekly</p>
+              <p class="step-desc">Add courses as column headers and employees as row labels. Use the cell dropdowns to mark status.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-body">
+              <p class="step-title">Check the Dashboard every week</p>
+              <p class="step-desc">All KPIs refresh automatically. Screenshot or PDF the Dashboard before any audit review. Save a dated backup each quarter to build a rolling audit trail.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- WHO IS IT FOR -->
+<section class="section" style="background:var(--surface)">
+  <div class="container">
+    <p class="section-eyebrow">Who it's for</p>
+    <h2 class="section-heading">Built for compliance-sensitive teams</h2>
+    <p class="section-sub">This tracker is designed for teams in regulated industries where managing staff training programs is a non-negotiable business requirement.</p>
+    <div class="audience-grid">
+      <div class="audience-card">
+        <div class="audience-icon"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></div>
+        <p class="audience-role">L&D Managers</p>
+        <p class="audience-desc">Manage ILT scheduling, track attendance, and prove training ROI across your team.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-icon"><svg viewBox="0 0 16 16"><path d="M14 5H2a1 1 0 00-1 1v6a1 1 0 001 1h12a1 1 0 001-1V6a1 1 0 00-1-1zM1 9h14M5 5V3M11 5V3"/></svg></div>
+        <p class="audience-role">HR Directors</p>
+        <p class="audience-desc">Maintain compliant onboarding records and mandatory certification logs across every department.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-icon"><svg viewBox="0 0 16 16"><path d="M8 2l.9 2.8H12l-2.5 1.8.9 2.8L8 7.7l-2.4 1.7.9-2.8L4 4.8h3.1z"/><circle cx="8" cy="8" r="6" stroke-dasharray="3 2"/></svg></div>
+        <p class="audience-role">Compliance Officers</p>
+        <p class="audience-desc">Prepare audit evidence quickly and track corrective actions for ISO, GDPR, OSHA, and FATF.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-icon"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h8v2H2zM2 11h5v2H2z"/></svg></div>
+        <p class="audience-role">Training Ops Teams</p>
+        <p class="audience-desc">Coordinate across departments using the training matrix and shared workbook.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-icon"><svg viewBox="0 0 16 16"><path d="M8 1l1.5 4.5H15l-4 2.9 1.5 4.6L8 10.1l-4.5 2.9 1.5-4.6L1 5.5h5.5z"/></svg></div>
+        <p class="audience-role">Operations and Safety Leads</p>
+        <p class="audience-desc">Monitor OSHA, ISO, or sector-specific licences before they lapse.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- MID-PAGE FORM -->
+<section class="section">
+  <div class="container">
+    <div style="max-width:580px;margin:0 auto;text-align:center;margin-bottom:2.5rem">
+      <p class="section-eyebrow">Get it free</p>
+      <h2 class="section-heading" style="margin-bottom:0.75rem">Everything you need to manage staff training programs in one file</h2>
+      <p style="font-size:1rem;color:var(--muted)">Free to download. Free to share within your organisation.</p>
+    </div>
+    <div style="max-width:520px;margin:0 auto">
+      <div class="form-card">
+        <p class="form-card-title">Download the Free Training Compliance Tracker</p>
+        <p class="form-card-sub">Fill in your details to get instant access.</p>
+        <form onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group"><label>First name *</label><input type="text" placeholder="Priya" required></div>
+            <div class="form-group"><label>Last name *</label><input type="text" placeholder="Sharma" required></div>
+          </div>
+          <div class="form-row single"><div class="form-group"><label>Business email *</label><input type="email" placeholder="priya@yourcompany.com" required></div></div>
+          <div class="form-row">
+            <div class="form-group"><label>Company *</label><input type="text" placeholder="Acme Corp" required></div>
+            <div class="form-group"><label>Country *</label>
+              <select required>
+                <option value="">Select country</option>
+                <option>India</option><option>United Kingdom</option><option>United States</option><option>Australia</option><option>Singapore</option><option>UAE</option><option>Germany</option><option>Canada</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-download">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3M3 12h10"/></svg>
+            Download Free Copy
+          </button>
+        </form>
+        <p class="form-disclaimer">We need your contact details to send you this resource and keep you informed about SimpliTrain products. You can unsubscribe at any time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FAQ -->
+<section class="section" style="background:var(--surface)">
+  <div class="container">
+    <div style="max-width:680px;margin:0 auto">
+      <p class="section-eyebrow">Questions</p>
+      <h2 class="section-heading">Frequently asked questions</h2>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <p class="faq-q" onclick="toggleFaq(this)">Is this training compliance tracker really free?</p>
+          <p class="faq-a">Yes, completely free with no hidden charges, no trial period, and no credit card required. Download it, use it, and share it within your organisation.</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q" onclick="toggleFaq(this)">What version of Excel do I need?</p>
+          <p class="faq-a">The tracker works in Microsoft Excel 2016 or later on both Windows and Mac, and is compatible with Google Sheets, though some conditional formatting may display differently.</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q" onclick="toggleFaq(this)">Is this suitable for managing training across multiple departments?</p>
+          <p class="faq-a">Absolutely. The Training Matrix and Department Completion breakdown on the Dashboard are designed specifically for multi-department visibility. You can track dozens of training programs and hundreds of employees in a single workbook.</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q" onclick="toggleFaq(this)">How is this different from a managed training solution?</p>
+          <p class="faq-a">This tracker is a manual Excel tool, ideal for teams of up to 20 to 30 staff. For larger teams or organisations that want automatic renewal alerts, ILT scheduling, live dashboards, and audit-ready reporting, SimpliTrain's platform automates everything this tracker does manually.</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q" onclick="toggleFaq(this)">Can I use this tracker for ISO, GDPR, OSHA, or other compliance frameworks?</p>
+          <p class="faq-a">Yes. The Compliance Audit Log includes fields for the regulatory framework including ISO, NIST, GDPR, FATF, and OSHA, and tracks non-conformities and corrective actions, exactly what auditors look for.</p>
+        </div>
+        <div class="faq-item">
+          <p class="faq-q" onclick="toggleFaq(this)">What does the colour-coded alert system mean?</p>
+          <p class="faq-a">Red means a certification has expired or expires within 30 days and needs immediate renewal. Orange (31 to 60 days) means schedule renewal this week. Yellow (61 to 90 days) means plan ahead. Green means the certification is fully current with more than 90 days remaining.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA BAND -->
+<section class="cta-band">
+  <h2>Your team's next compliance audit starts today.</h2>
+  <p>Download the free tracker and have complete visibility over every certification, every training record, and every audit action.</p>
+  <button class="btn-white" onclick="document.getElementById('download-form').scrollIntoView({behavior:'smooth'})">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M5 7l3 3 3-3M3 12h10"/></svg>
+    Download free, no sign-up required
+  </button>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <p class="footer-logo">SimpliTrain</p>
+      <p class="footer-tagline">TMS + LMS + LXP Platform</p>
+    </div>
+    <p style="font-size:0.82rem;color:var(--muted)">Smart ILT Scheduling &nbsp;·&nbsp; Live Compliance Tracking &nbsp;·&nbsp; Nested Certifications &nbsp;·&nbsp; Audit-Ready Reports</p>
+    <div class="footer-links">
+      <a href="#">simplitrain.com</a>
+      <a href="#">Privacy policy</a>
+      <a href="#">Unsubscribe</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+function switchTab(btn,id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+function toggleFaq(el){
+  var item=el.parentElement;
+  var wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen) item.classList.add('open');
+}
+function handleSubmit(e){
+  e.preventDefault();
+  var btn=e.target.querySelector('button[type=submit]');
+  btn.textContent='Downloading...';
+  btn.disabled=true;
+  setTimeout(function(){
+    btn.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3 3 7-7"/></svg> Download sent to your inbox';
+    btn.style.background='#3B6D11';
+  },1200);
+}
+</script>
+</body>
+</html>
